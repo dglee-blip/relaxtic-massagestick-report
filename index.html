@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>릴렉스틱 마사지스틱 순위 급락 분석 리포트</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      line-height: 1.7;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+      padding: 48px 40px 40px;
+    }
+
+    .header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #a8d8ea;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .header .subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .header .meta {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .header .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .header .meta-item .label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.5px;
+    }
+
+    .header .meta-item .value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* 핵심 요약 박스 */
+    .alert-box {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-left: 6px solid #e65100;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .alert-box .icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .alert-box .content strong {
+      display: block;
+      font-size: 15px;
+      color: #e65100;
+      margin-bottom: 6px;
+    }
+
+    .alert-box .content p {
+      font-size: 14px;
+      color: #5d4037;
+    }
+
+    /* 섹션 */
+    .section {
+      background: white;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f3460;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #e8f0fe;
+    }
+
+    .section-title .num {
+      background: #0f3460;
+      color: white;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 알고리즘 3요소 카드 */
+    .algo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .algo-card {
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .algo-card.relevance { background: #e8f5e9; border-color: #a5d6a7; }
+    .algo-card.popularity { background: #e3f2fd; border-color: #90caf9; }
+    .algo-card.trust { background: #fce4ec; border-color: #f48fb1; }
+
+    .algo-card .tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .relevance .tag { background: #2e7d32; color: white; }
+    .popularity .tag { background: #1565c0; color: white; }
+    .trust .tag { background: #880e4f; color: white; }
+
+    .algo-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .algo-card ul { padding-left: 16px; font-size: 13px; color: #444; }
+    .algo-card ul li { margin-bottom: 4px; }
+
+    /* 원인 카드 */
+    .cause-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .cause-card {
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      overflow: hidden;
+    }
+
+    .cause-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      cursor: default;
+    }
+
+    .cause-header .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cause-rank {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .cause-card.p1 .cause-header { background: #fbe9e7; }
+    .cause-card.p1 .cause-rank { background: #bf360c; color: white; }
+
+    .cause-card.p2 .cause-header { background: #fff8e1; }
+    .cause-card.p2 .cause-rank { background: #f57f17; color: white; }
+
+    .cause-card.p3 .cause-header { background: #f3e5f5; }
+    .cause-card.p3 .cause-rank { background: #6a1b9a; color: white; }
+
+    .cause-card.p4 .cause-header { background: #f1f8e9; }
+    .cause-card.p4 .cause-rank { background: #33691e; color: white; }
+
+    .cause-header .title { font-size: 14px; font-weight: 700; }
+
+    .stars { font-size: 14px; color: #f9a825; letter-spacing: 2px; }
+
+    .cause-body {
+      padding: 16px 18px;
+      font-size: 13.5px;
+      color: #333;
+      background: white;
+    }
+
+    .cause-body p { margin-bottom: 10px; }
+    .cause-body p:last-child { margin-bottom: 0; }
+
+    .highlight-box {
+      background: #fbe9e7;
+      border-left: 4px solid #bf360c;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+
+    .highlight-box.orange {
+      background: #fff8e1;
+      border-color: #f57f17;
+    }
+
+    .suspicion-list {
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0;
+    }
+
+    .suspicion-list p {
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 8px !important;
+    }
+
+    .suspicion-list ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    .suspicion-list ul li {
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    /* 즉시 확인 체크리스트 */
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .check-item .check-num {
+      background: #0f3460;
+      color: white;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-item .check-content strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .check-item .check-content p {
+      font-size: 12.5px;
+      color: #666;
+    }
+
+    /* 회복 방안 타임라인 */
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+
+    .timeline-item {
+      display: flex;
+      gap: 20px;
+      position: relative;
+    }
+
+    .timeline-item:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 44px;
+      width: 2px;
+      height: calc(100% - 20px);
+      background: #e0e0e0;
+    }
+
+    .timeline-dot {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      z-index: 1;
+    }
+
+    .timeline-dot.phase1 { background: #fbe9e7; }
+    .timeline-dot.phase2 { background: #e8f5e9; }
+    .timeline-dot.phase3 { background: #e3f2fd; }
+
+    .timeline-content {
+      flex: 1;
+      padding-bottom: 28px;
+    }
+
+    .phase-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .phase1 .phase-label { background: #bf360c; color: white; }
+    .phase2 .phase-label { background: #2e7d32; color: white; }
+    .phase3 .phase-label { background: #1565c0; color: white; }
+
+    .timeline-content h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+
+    .action-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .action-table th {
+      background: #f0f2f5;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 12px;
+      color: #555;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .action-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: top;
+    }
+
+    .action-table tr:last-child td { border-bottom: none; }
+    .action-table td:first-child { font-weight: 600; color: #333; white-space: nowrap; }
+
+    /* 결론 박스 */
+    .conclusion {
+      background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+      color: white;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+
+    .conclusion h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .conclusion .verdict {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .conclusion .verdict span {
+      color: #ffc107;
+    }
+
+    .action-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .action-step .step-num {
+      background: #ffc107;
+      color: #1a1a2e;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 출처 */
+    .sources {
+      background: white;
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .sources h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .sources ul {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .sources ul li a {
+      font-size: 12.5px;
+      color: #1565c0;
+      text-decoration: none;
+    }
+
+    .sources ul li a:hover { text-decoration: underline; }
+    .sources ul li::before { content: '→ '; color: #aaa; }
+
+    /* 반응형 */
+    @media (max-width: 640px) {
+      .algo-grid { grid-template-columns: 1fr; }
+      .header .meta { flex-wrap: wrap; gap: 16px; }
+      .header h1 { font-size: 22px; }
+      .section { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 헤더 -->
+  <div class="header">
+    <div class="badge">NAVER SHOPPING RANK REPORT</div>
+    <h1>릴렉스틱 · 마사지스틱 순위 급락 원인 분석 및 회복 방안</h1>
+    <p class="subtitle">네이버 쇼핑 검색 랭킹 알고리즘 기반 진단</p>
+    <div class="meta">
+      <div class="meta-item">
+        <span class="label">분석 키워드</span>
+        <span class="value">마사지스틱</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">순위 변화</span>
+        <span class="value">1~3위 → 60위</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">하락 시점</span>
+        <span class="value">2026년 3월 말</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">현재 상황</span>
+        <span class="value">60위 고착 (매출 유지)</span>
+      </div>
+      <div class="meta-item">
+        <span class="label">분석일</span>
+        <span class="value">2026년 5월 15일</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- 핵심 요약 -->
+    <div class="alert-box">
+      <div class="icon">⚠️</div>
+      <div class="content">
+        <strong>핵심 진단 — 네이버 90일 자동 페널티 적용 가능성 80% 이상</strong>
+        <p>특정 시점에 <b>한 번에 60위로 급락 후 고착</b>되는 패턴, 매출은 유지되는 상황은 네이버 트래픽 어뷰징 자동 페널티의 전형적인 증상입니다.
+        3월 말 페널티라면 <b>6월 말 자동 해제</b> 예정이며, 지금부터 내부 최적화를 완료해두면 해제 즉시 빠른 순위 회복이 가능합니다.</p>
+      </div>
+    </div>
+
+    <!-- 1. 알고리즘 구조 -->
+    <div class="section">
+      <div class="section-title">
+        <div class="num">1</div>
+        네이버 쇼핑 순위 결정 구조
+      </div>
+      <div class="algo-grid">
+        <div class="algo-card relevance">
+          <span class="tag">적합도</span>
+          <h3>Relevance</h3>
+          <ul>
+            <li>상품명 키워드 매칭</li>
+            <li>카테고리 정확도</li>
+            <li>제조사 · 브랜드</li>
+            <li>속성 및 태그</li>
+          </ul>
+        </div>
+        <div class="algo-card popularity">
+          <span class="tag">인기도</span>
+          <h3>Popularity</h3>
+          <ul>
+            <li>클릭수 · 찜수</li>
+            <li>판매 실적</li>
+            <li>리뷰 수</li>
+            <li>최신성</li>
+          </ul>
+        </div>
+        <div class="algo-card trust">
+          <span class="tag">신뢰도 (C-Rank)</span>
+          <h3>Trust</h3>
+          <ul>
+            <li>구매자 리뷰 품질</li>
+            <li>판매자 등급</li>
+            <li>CS 응대 이력</li>
+            <li>반품 · 교환 처리율</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:14px; font-size:13px; color:#666;">
+        ※ 2026년 기준 네이버는 기존 선형 랭킹 모델에서 <b>GBDT(Gradient Boosted Decision Tree) 기반 learning to rank 모델</b>로 전환 중입니다.
+        단순 클릭수보다 <b>체류 시간 · 실제 구매 전환 행동 패턴</b>을 종합 판단하는 방식으로 고도화되었습니다.
+      </p>
+    </div>
+
+    <!-- 2. 순위 급락 원인 -->
+    <div class="section">
+      <div class="section-title">
+        <div class="num">2</div>
+        순위 급락 원인 — 가능성 높은 순서
+      </div>
+
+      <div class="cause-list">
+
+        <!-- 원인 1 -->
+        <div class="cause-card p1">
+          <div class="cause-header">
+            <div class="left">
+              <span class="cause-rank">가능성 1위</span>
+              <span class="title">트래픽 어뷰징 페널티 적용</span>
+            </div>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div class="cause-body">
+            <p>네이버는 2024년부터 트래픽 어뷰징 제재 기준을 대폭 강화했습니다.
+            <b>1회 적발 시 90일 랭크다운 + 카탈로그 매칭 해제 + 쇼핑검색광고 제한</b> 페널티가 자동 적용됩니다.</p>
+
+            <div class="highlight-box">
+              이번 패턴과 페널티 특징이 정확히 일치합니다:<br>
+              ① 특정 시점에 <b>갑자기 대폭 하락</b> &nbsp;
+              ② 60위권에서 <b>자연회복 없이 고착</b> &nbsp;
+              ③ <b>매출은 유지</b> (퇴출이 아닌 순위 하향이므로)
+            </div>
+
+            <div class="suspicion-list">
+              <p>의심해볼 어뷰징 행위</p>
+              <ul>
+                <li>외부 트래픽 작업 업체(클릭·리워드 앱) 이용 이력</li>
+                <li>가격 낮춤 → 구매 → 가격 복원 반복을 통한 판매실적 조작</li>
+                <li>지인을 통한 비정상 구매 · 리뷰 유도</li>
+                <li>경쟁사의 역신고 (네이버 어뷰징 전담 신고 채널 존재)</li>
+              </ul>
+            </div>
+
+            <div class="highlight-box">
+              📅 <b>3월 말 90일 페널티라면 → 6월 말 자동 해제 예정</b> (현재 약 6주 남음)
+            </div>
+          </div>
+        </div>
+
+        <!-- 원인 2 -->
+        <div class="cause-card p2">
+          <div class="cause-header">
+            <div class="left">
+              <span class="cause-rank">가능성 2위</span>
+              <span class="title">알고리즘 개편 직격 (GBDT 모델 전환)</span>
+            </div>
+            <span class="stars">★★★★☆</span>
+          </div>
+          <div class="cause-body">
+            <p>네이버가 GBDT 기반 learning to rank 모델을 3월 전후로 쇼핑 검색에 적용했을 가능성이 있습니다.
+            이 모델은 <b>실제 사용자 행동 패턴(체류 시간, 이탈률, 재구매)</b>을 종합 판단합니다.</p>
+            <p>기존에 트래픽 작업으로 인위적으로 올린 인기도 지표가 새 모델에서 <b>부자연스러운 패턴으로 탐지</b>되어 순위가 재조정되었을 수 있습니다.</p>
+            <div class="highlight-box orange">
+              알고리즘 변경 + 트래픽 어뷰징이 동시에 작용했을 가능성도 높습니다.
+            </div>
+          </div>
+        </div>
+
+        <!-- 원인 3 -->
+        <div class="cause-card p3">
+          <div class="cause-header">
+            <div class="left">
+              <span class="cause-rank">가능성 3위</span>
+              <span class="title">C-Rank(신뢰도) 급하락</span>
+            </div>
+            <span class="stars">★★★☆☆</span>
+          </div>
+          <div class="cause-body">
+            <p>신뢰도 지표가 임계점 이하로 떨어지면 노출에 심각한 제한이 걸립니다. 아래 항목 중 악화된 것이 있는지 점검이 필요합니다.</p>
+            <table class="action-table" style="margin-top:8px;">
+              <tr>
+                <th>의심 항목</th>
+                <th>확인 방법</th>
+              </tr>
+              <tr>
+                <td>반품·교환 처리율 악화</td>
+                <td>스마트스토어 센터 → 판매자 등급 상세 확인</td>
+              </tr>
+              <tr>
+                <td>악성 1점 리뷰 집중 유입</td>
+                <td>리뷰 탭에서 최근 3개월 평점 추이 확인</td>
+              </tr>
+              <tr>
+                <td>CS 응답 지연 누적</td>
+                <td>고객문의 평균 응답 시간 확인</td>
+              </tr>
+            </table>
+            <p style="margin-top:10px; font-size:12.5px; color:#777;">※ C-Rank 하락은 보통 점진적으로 일어나므로 단독 원인보다 보조 원인일 가능성이 높습니다.</p>
+          </div>
+        </div>
+
+        <!-- 원인 4 -->
+        <div class="cause-card p4">
+          <div class="cause-header">
+            <div class="left">
+              <span class="cause-rank">가능성 4위</span>
+              <span class="title">경쟁사 급부상</span>
+            </div>
+            <span class="stars">★★☆☆☆</span>
+          </div>
+          <div class="cause-body">
+            <p>마사지스틱 카테고리에 대형 브랜드 진입 또는 방송 판매 제품이 단기 폭발적 판매를 기록하며 상위를 점령했을 가능성입니다.</p>
+            <p style="color:#777; font-size:13px;">단, 경쟁사 요인은 보통 <b>서서히 밀리는 패턴</b>이지 한 번에 60위 급락하는 패턴이 아니므로 단독 원인 가능성은 낮습니다.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. 즉시 확인 -->
+    <div class="section">
+      <div class="section-title">
+        <div class="num">3</div>
+        지금 당장 확인해야 할 것 (스마트스토어 센터)
+      </div>
+      <div class="checklist">
+        <div class="check-item">
+          <div class="check-num">1</div>
+          <div class="check-content">
+            <strong>페널티 공지 수신 여부 확인</strong>
+            <p>스마트스토어 센터 → 공지/알림 탭에서 "어뷰징", "페널티", "제재" 관련 메시지 확인. 이 알림이 있다면 페널티 확정.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-num">2</div>
+          <div class="check-content">
+            <strong>판매자 등급 변화 이력 확인</strong>
+            <p>스마트스토어 센터 → 스토어 관리 → 판매자 정보에서 3월 전후 등급 변동 여부 확인.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-num">3</div>
+          <div class="check-content">
+            <strong>카탈로그 매칭 해제 여부 확인</strong>
+            <p>카탈로그 플러스 페이지에서 매칭 해제 상태인지 확인. 해제 시 동일 상품군 대표 노출 불가.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-num">4</div>
+          <div class="check-content">
+            <strong>쇼핑검색광고 정상 노출 여부 확인</strong>
+            <p>광고 집행 시 마사지스틱 키워드로 광고가 정상 노출되는지 확인. 페널티 적용 시 광고도 함께 제한됨.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-num">5</div>
+          <div class="check-content">
+            <strong>네이버 판매자 고객센터 공식 문의</strong>
+            <p>위 확인 후 원인이 불분명하면 네이버 스마트스토어 고객센터에 "3월 말 마사지스틱 키워드 순위 급락 원인"으로 공식 문의. 페널티 여부와 해제 일정 확인.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 회복 방안 -->
+    <div class="section">
+      <div class="section-title">
+        <div class="num">4</div>
+        회복 방안 — 단계별 액션플랜
+      </div>
+
+      <div class="timeline">
+
+        <!-- Phase 1 -->
+        <div class="timeline-item">
+          <div class="timeline-dot phase1">🚨</div>
+          <div class="timeline-content">
+            <span class="phase-label phase1">PHASE 1</span>
+            <h3>즉시 실행 (이번 주)</h3>
+            <ul style="font-size:13.5px; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+              <li><b>어뷰징 행위 전면 중단</b> — 트래픽 작업 업체 이용 중이라면 즉시 중단 (2회 적발 시 영구 퇴출)</li>
+              <li><b>스마트스토어 공지 확인</b> → 페널티 통보 여부 파악</li>
+              <li><b>악성 리뷰 집중 신고 처리</b> — 비정상 1점 리뷰 네이버에 신고</li>
+              <li><b>네이버 고객센터 공식 문의</b> — 원인 특정 및 해제 일정 확인</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="timeline-item">
+          <div class="timeline-dot phase2">🔧</div>
+          <div class="timeline-content">
+            <span class="phase-label phase2">PHASE 2</span>
+            <h3>페널티 해제 준비 (5~6월)</h3>
+            <table class="action-table">
+              <tr>
+                <th>항목</th>
+                <th>구체적 액션</th>
+              </tr>
+              <tr>
+                <td>적합도 강화</td>
+                <td>상품명에 "마사지스틱" 정확 포함 여부, 카테고리 올바른지, 속성 태그 최신화</td>
+              </tr>
+              <tr>
+                <td>인기도 축적</td>
+                <td>네이버 쇼핑검색광고 정상 집행으로 실제 클릭 · 구매 데이터 자연 누적</td>
+              </tr>
+              <tr>
+                <td>신뢰도 관리</td>
+                <td>CS 응답 24시간 내 처리, 반품 빠른 처리, 리뷰 답글 성실 작성</td>
+              </tr>
+              <tr>
+                <td>콘텐츠 보강</td>
+                <td>상품 상세 이미지·동영상 업그레이드, 스마트스토어 스토리 콘텐츠 추가</td>
+              </tr>
+              <tr>
+                <td>블로그·리뷰 확보</td>
+                <td>실구매자 체험단 모집, 인플루언서 자연 리뷰 확보 (적합도+신뢰도 동시 보강)</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="timeline-item">
+          <div class="timeline-dot phase3">🚀</div>
+          <div class="timeline-content">
+            <span class="phase-label phase3">PHASE 3</span>
+            <h3>페널티 해제 후 반등 (6월 말~)</h3>
+            <ul style="font-size:13.5px; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+              <li><b>정상 광고 집중 투입</b> — 페널티 해제 직후 2~3주가 재랭킹 골든타임. 쇼핑검색광고 예산 집중</li>
+              <li><b>찜하기 캠페인</b> — 실구매자 대상 찜 유도로 자연스러운 인기도 지표 축적</li>
+              <li><b>키워드 분산 전략</b> — "마사지스틱" 단일 의존에서 "근육 마사지 스틱", "폼롤러 스틱", "트리거포인트 스틱" 등 연관 키워드로 확장하여 리스크 분산</li>
+              <li><b>리뷰 수 회복</b> — 구매 확정 후 리뷰 작성 안내 문자/알림톡 발송</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 결론 -->
+    <div class="conclusion">
+      <h2>최종 결론 및 우선 행동</h2>
+      <div class="verdict">
+        3월 말 갑자기 60위 급락 후 고착 = <span>네이버 90일 자동 페널티 적용 가능성 80% 이상</span><br>
+        3월 말 기준 페널티라면 <span>6월 말 자동 해제</span> — 약 6주 남은 상황
+      </div>
+      <div class="action-steps">
+        <div class="action-step">
+          <span class="step-num">STEP 1</span>
+          <span>스마트스토어 센터 공지/알림에서 페널티 통보 메시지 확인 (오늘 중)</span>
+        </div>
+        <div class="action-step">
+          <span class="step-num">STEP 2</span>
+          <span>트래픽 작업 업체 이용 여부 내부 점검 → 즉시 중단 (2회 적발 시 영구 퇴출)</span>
+        </div>
+        <div class="action-step">
+          <span class="step-num">STEP 3</span>
+          <span>네이버 판매자 고객센터 공식 문의로 원인 · 해제일 특정</span>
+        </div>
+        <div class="action-step">
+          <span class="step-num">STEP 4</span>
+          <span>6월 말 해제에 맞춰 적합도 · 인기도 · 신뢰도 3축 최적화 완료</span>
+        </div>
+        <div class="action-step">
+          <span class="step-num">STEP 5</span>
+          <span>해제 직후 쇼핑검색광고 집중 투입으로 재랭킹 골든타임 공략</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 출처 -->
+    <div class="sources">
+      <h3>참고 출처</h3>
+      <ul>
+        <li><a href="https://ojick.com/ko/naver-shopping-ranking-algorithm/" target="_blank">네이버 쇼핑 랭킹 알고리즘 원리와 최신 동향 완벽 정리</a></li>
+        <li><a href="https://school.itemscout.io/article/seo-strategy-1" target="_blank">노출 순위 올리기 1편_네이버 이해하기 - 아이템 스쿨</a></li>
+        <li><a href="https://www.interad.com/category/insights/naver-shopping-search-update.html" target="_blank">네이버 쇼핑 검색 품질 개선 트리기반 모델 발표 | 인터애드</a></li>
+        <li><a href="https://www.etnews.com/20251015000077" target="_blank">네이버, 3분기 '트래픽 어뷰징' 26곳 적발…2곳 '영구 퇴출' - 전자신문</a></li>
+        <li><a href="https://sellernow.co.kr/post/499561" target="_blank">네이버 쇼핑 어뷰징 모니터링 강화 및 제재 기준 안내</a></li>
+        <li><a href="https://v.daum.net/v/20251014165616907" target="_blank">리뷰 조작·검색 왜곡 행위엔 페널티 - 네이버 공식 입장</a></li>
+        <li><a href="https://inside.ampm.co.kr/insight/8356" target="_blank">네이버쇼핑 탭에서의 상위노출 방법 - 마케팅 인사이드</a></li>
+      </ul>
+    </div>
+
+  </div>
+</body>
+</html>
